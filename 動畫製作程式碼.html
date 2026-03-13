@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 會員卡 SVG 動畫</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #121212;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* 建立 3D 視角容器 */
+        .card-container {
+            perspective: 1000px;
+            width: 360px;
+            height: 226px;
+            cursor: pointer;
+        }
+
+        /* 卡片本體，設置 3D 空間和翻轉過渡效果 */
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+        }
+
+        /* 當滑鼠懸停於容器時，卡片翻轉 180 度 */
+        .card-container:hover .card {
+            transform: rotateY(180deg);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+        }
+
+        /* 卡片的正反面共用樣式 */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* 隱藏背對著屏幕的面 */
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* 卡片正面 */
+        .card-front {
+            background: linear-gradient(135deg, #2c3e50, #000000);
+        }
+
+        /* 卡片背面，初始狀態即轉向 180 度 */
+        .card-back {
+            background: #e0e4e8;
+            transform: rotateY(180deg);
+        }
+
+        /* 紅色框線的動畫設定 */
+        .red-box {
+            fill: none;
+            stroke: #ff3333;
+            stroke-width: 3;
+            /* 設定虛線長度與間距，這裡設為足夠覆蓋整個矩形周長的數值 */
+            stroke-dasharray: 260; 
+            /* 初始狀態偏移量等於虛線長度，使其看起來是隱藏的 */
+            stroke-dashoffset: 260;
+            /* 離開懸停時快速消失 */
+            transition: stroke-dashoffset 0.2s linear; 
+        }
+
+        /* 懸停時，紅色框線的動畫觸發 */
+        .card-container:hover .red-box {
+            stroke-dashoffset: 0;
+            /* 延遲 0.6 秒（等卡片差不多翻完再開始畫），耗時 0.8 秒畫完 */
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.6s;
+        }
+        
+        /* 增加卡片的光澤感 */
+        .glare {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.1) 25%, transparent 30%);
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <div class="card">
+            
+            <!-- 卡片正面 -->
+            <div class="card-face card-front">
+                <div class="glare"></div>
+                <!-- 使用 SVG 繪製正面視覺 -->
+                <svg width="100%" height="100%" viewBox="0 0 360 226" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 背景裝飾線條 -->
+                    <path d="M-50,250 L200,-50 L250,-50 L0,250 Z" fill="rgba(255, 215, 0, 0.05)" />
+                    <path d="M100,300 L350,-50 L400,-50 L150,300 Z" fill="rgba(255, 215, 0, 0.03)" />
+                    
+                    <!-- 晶片 -->
+                    <rect x="30" y="90" width="45" height="35" rx="5" fill="#d4af37" />
+                    <path d="M30 100 h45 M30 115 h45 M45 90 v35 M60 90 v35" stroke="#b8992e" stroke-width="1.5" fill="none" />
+                    
+                    <!-- 標誌 (Logo) -->
+                    <circle cx="310" cy="50" r="15" fill="none" stroke="#d4af37" stroke-width="2"/>
+                    <circle cx="310" cy="50" r="8" fill="#d4af37" />
+                    
+                    <!-- 文字 -->
+                    <text x="30" y="55" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#d4af37" letter-spacing="2">VIP MEMBERSHIP</text>
+                    <text x="30" y="195" font-family="Arial, sans-serif" font-size="14" fill="#a0a0a0" letter-spacing="1">JOHN DOE</text>
+                    <text x="300" y="195" font-family="Arial, sans-serif" font-size="12" fill="#a0a0a0">08/28</text>
+                </svg>
+            </div>
+
+            <!-- 卡片背面 -->
+            <div class="card-face card-back">
+                <!-- 使用 SVG 繪製背面視覺，包含會畫紅框的編號 -->
+                <svg width="100%" height="100%" viewBox="0 0 360 226" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 磁條 -->
+                    <rect x="0" y="30" width="360" height="45" fill="#2a2a2a" />
+                    
+                    <!-- 簽名條 -->
+                    <rect x="20" y="100" width="220" height="35" fill="#ffffff" />
+                    <!-- 簽名條上的紋路 -->
+                    <line x1="20" y1="108" x2="240" y2="108" stroke="#e0e0e0" stroke-width="1" />
+                    <line x1="20" y1="117" x2="240" y2="117" stroke="#e0e0e0" stroke-width="1" />
+                    <line x1="20" y1="126" x2="240" y2="126" stroke="#e0e0e0" stroke-width="1" />
+                    
+                    <!-- 客服資訊文字 -->
+                    <text x="20" y="160" font-family="Arial, sans-serif" font-size="10" fill="#666">客戶服務專線 Customer Service: 0800-123-456</text>
+                    <text x="20" y="175" font-family="Arial, sans-serif" font-size="10" fill="#666">此卡片為本公司財產，拾獲請交回。</text>
+
+                    <!-- 六位數會員編號 -->
+                    <text x="255" y="125" font-family="monospace" font-size="22" font-weight="bold" fill="#333" letter-spacing="2">888888</text>
+                    
+                    <!-- 會員編號上的紅色長方形動畫框框 -->
+                    <!-- x 和 y 對齊文字位置，width 和 height 剛好包住文字 -->
+                    <rect class="red-box" x="248" y="102" width="102" height="32" rx="4" />
+                </svg>
+            </div>
+            
+        </div>
+    </div>
+
+</body>
+</html>
